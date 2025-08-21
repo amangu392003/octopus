@@ -1,0 +1,33 @@
+---
+- name: Upload result application contents
+  copy:
+    src: result/
+    dest: /opt/result/
+    mode: preserve
+
+- name: Install Node.js
+  apt:
+    name: nodejs
+    state: present
+    update_cache: yes
+
+- name: Install npm
+  apt:
+    name: npm
+    state: present
+
+- name: Install result app dependencies
+  npm:
+    path: /opt/result
+    production: yes
+
+- name: Upload result systemd service
+  copy:
+    src: result.service
+    dest: /etc/systemd/system/result.service
+
+- name: Start and enable result service
+  systemd:
+    name: result
+    enabled: true
+    state: started

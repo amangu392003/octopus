@@ -1,0 +1,29 @@
+---
+- name: Install Redis server
+  become: true
+  apt:
+    name: redis-server
+    state: present
+    update_cache: yes
+
+- name: Create Redis data directory
+  become: true
+  file:
+    path: "{{ redis_dir }}"
+    state: directory
+    owner: redis
+    group: redis
+    mode: '0750'
+
+- name: Configure Redis
+  copy:
+    src: redis.conf
+    dest: /etc/redis/redis.conf
+  register: redis_conf_changed
+
+- name: Restart Redis if config changed
+  become: true
+  systemd:
+    name: redis-server
+    state: restarted
+  when: redis_conf_changed.changed

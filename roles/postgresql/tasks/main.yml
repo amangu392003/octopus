@@ -1,0 +1,61 @@
+---
+- name: Install PostgreSQL 16
+  become: true
+  apt:
+    name: postgresql-16
+    state: present
+    update_cache: yes
+
+- name: Install pip3
+  become: true
+  apt:
+    name: python3-pip
+    state: present
+
+- name: Install psycopg2 for Python3
+  become: true
+  apt:
+    name: python3-psycopg2
+    state: present
+
+- name: Configure PostgreSQL authentication
+  become: true
+  copy:
+    src: pg_hba.conf
+    dest: /etc/postgresql/16/main/pg_hba.conf
+  register: pg_auth_config
+
+- name: Restart PostgreSQL if auth config changed
+  become: true
+  systemd:
+    name: postgresql
+    state: restarted
+  when: pg_auth_config.changed
+
+- name: Create PostgreSQL user paul
+  become: true
+  postgresql_user:
+    name: paul
+    password: "{{ postgres_password }}"
+    login_user: postgres
+    login_password: "{{ postgres_password }}"
+    role_attr_flags: LOGIN
+    state: present
+
+- name: Create paul database
+  postgresql_db:
+    name: "{{ postgres_db }}"
+    owner: "{{ postgres_user }}"
+    state: present
+    encoding: UTF8
+    template: template0
+    login_user: postgres
+    login_password: "{{ postgres_password }}"
+
+- name: Load schema.sql into paul database
+  become: true
+  postgresql_query:
+    db: paul
+    login_user: paul
+    login_password: "{{ postgres_password }}"
+    query: "{{ lookup('file', 'schema.sql') }}"

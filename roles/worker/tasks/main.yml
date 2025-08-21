@@ -1,0 +1,32 @@
+---
+- name: Upload worker application contents
+  copy:
+    src: worker/
+    dest: /opt/worker/
+    mode: preserve
+
+- name: Install OpenJDK 21
+  apt:
+    name: openjdk-21-jdk
+    state: present
+
+- name: Install Maven
+  apt:
+    name: maven
+    state: present
+
+- name: Build worker app with Maven
+  command: mvn clean package
+  args:
+    chdir: /opt/worker
+
+- name: Upload worker systemd service
+  copy:
+    src: worker.service
+    dest: /etc/systemd/system/worker.service
+
+- name: Start and enable worker service
+  systemd:
+    name: worker
+    enabled: true
+    state: started

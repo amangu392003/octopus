@@ -1,0 +1,14 @@
+[Unit]
+Description=Poll Flask App
+After=network.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/poll_app
+Environment="PATH=/opt/poll_app/venv/bin"
+ExecStart=/opt/poll_app/venv/bin/python3 /opt/poll_app/app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

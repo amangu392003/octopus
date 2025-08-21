@@ -1,0 +1,36 @@
+---
+- name: Configure all servers with base role
+  hosts: all
+  become: true
+  roles:
+    - base
+
+- name: Configure Redis server
+  hosts: redis
+  become: true
+  roles:
+    - redis
+
+- name: Configure PostgreSQL server
+  hosts: postgresql
+  become: true
+  roles:
+    - postgresql
+
+- name: Configure poll Flask app
+  hosts: poll
+  become: true
+  roles:
+    - poll
+
+- name: Configure result Node.js app
+  hosts: result
+  become: true
+  roles:
+    - result
+
+- name: Configure worker Java app
+  hosts: worker
+  become: true
+  roles:
+    - worker
